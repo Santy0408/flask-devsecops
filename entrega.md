@@ -6,12 +6,12 @@ App Flask (con base de datos SQLite) desplegada en el VPS **sauron** (Debian 13)
 
 ```mermaid
 flowchart LR
-  L["lint<br/>Ruff + Bandit + Hadolint"] --> T["test<br/>pytest"] --> B["build<br/>imagen a GHCR"] --> S["scan<br/>Trivy CRITICAL"] --> D["deploy<br/>SSH + compose + /health"]
+  L["lint<br/>Gitleaks + Ruff + Bandit + Hadolint"] --> T["test<br/>pytest"] --> B["build<br/>imagen a GHCR"] --> S["scan<br/>Trivy CRITICAL"] --> D["deploy<br/>SSH + compose + /health"]
 ```
 
 | Etapa | Qué hace | Herramientas |
 |---|---|---|
-| lint | Calidad y seguridad del código y del Dockerfile | Ruff, **Bandit** (SAST), **Hadolint** |
+| lint | Secretos, calidad y seguridad del código y del Dockerfile | **Gitleaks** (secretos en todo el historial), Ruff, **Bandit** (SAST), **Hadolint** |
 | test | Pruebas automáticas | pytest (2 pruebas) |
 | build | Construye y publica la imagen con las etiquetas `SHA` y `latest` | Docker Buildx, GHCR |
 | scan | Vulnerabilidades de la imagen publicada; falla con `CRITICAL` | **Trivy** |
@@ -27,14 +27,14 @@ flowchart LR
 ## 2. Última ejecución en verde
 
 - Ejecuciones en verde de `main`: https://github.com/Santy0408/flask-devsecops/actions/workflows/ci-cd.yml?query=branch%3Amain+is%3Asuccess
-- Ejecución #5 (arreglo tras el fallo provocado): https://github.com/Santy0408/flask-devsecops/actions/runs/48766819072
+- Última ejecución en verde (#17): https://github.com/Santy0408/flask-devsecops/actions/runs/48774220445
 
 ![Historial de ejecuciones](docs/capturas/01-lista-ejecuciones.png)
 
 ## 3. Imagen en GHCR
 
 - Paquete: https://github.com/Santy0408/flask-devsecops/pkgs/container/flask-devsecops
-- Imagen con la etiqueta del SHA del commit: `ghcr.io/santy0408/flask-devsecops:122c0efe4b18a3f0d37e7552452136a4d8aa1e9c` (y `latest`)
+- Imagen con la etiqueta del SHA del commit: `ghcr.io/santy0408/flask-devsecops:ad0f851530a2a71fb1bd493f5006650c74625bed` (y `latest`)
 
 La app muestra en `/health` el SHA que está en producción:
 
@@ -46,10 +46,17 @@ La app muestra en `/health` el SHA que está en producción:
 
 ## 4. Prueba de despliegue
 
-Cambio pedido por la profesora: _pendiente (se hace durante el examen)_.
+Cambio visible pedido: texto en el pie de página (`Cambio del examen 11:30`). Se editó `app/templates/index.html` **directamente en GitHub** (commit a `main`) y el pipeline lo llevó a producción sin tocar el servidor a mano.
 
-- Antes: _captura pendiente_
-- Después: _captura pendiente_
+- Commit del cambio (#7): https://github.com/Santy0408/flask-devsecops/actions/runs/48769430641
+
+**Antes** (pie de página original):
+
+![Antes del cambio](docs/capturas/08-cambio-antes.png)
+
+**Después** (cambio visible en https://app.macki4all.es, desplegado por el pipeline con un SHA nuevo; esta captura es de una prueba posterior, por eso el título aparece cambiado):
+
+![Después del cambio](docs/capturas/09-cambio-despues.png)
 
 ## 5. Prueba de que el pipeline frena
 
@@ -64,3 +71,15 @@ Se subió a propósito un `import json` sin usar (error **F401** de Ruff). La et
 Arreglo (se quita el import) y vuelta a verde (#5): https://github.com/Santy0408/flask-devsecops/actions/runs/48766819072
 
 ![Arreglo en verde](docs/capturas/03-verde-arreglo.png)
+
+### Más pruebas de que el pipeline frena
+
+**Test que falla (#12):** se cambió el título `<h1>` de la página. La prueba `test_index_cuenta_visitas` lo detecta: **test** en rojo y build, scan y deploy sin ejecutarse.
+https://github.com/Santy0408/flask-devsecops/actions/runs/48772160283
+
+![Historial completo: ejecuciones en verde y en rojo](docs/capturas/11-historial-completo.png)
+
+**Ataque al Dockerfile (#13):** se cambió `USER appuser` por `USER root` (contenedor con privilegios de administrador). **Hadolint** lo detecta con la regla **DL3002** (*Last USER should not be root*) y el pipeline se para en lint: la imagen insegura nunca se construye ni se despliega.
+https://github.com/Santy0408/flask-devsecops/actions/runs/48772616521
+
+![Ataque al Dockerfile detectado por Hadolint](docs/capturas/07-ataque-dockerfile-root.png)
