@@ -20,5 +20,5 @@ def test_index_cuenta_visitas(client):
     r1 = client.get("/")
     r2 = client.get("/")
     assert r1.status_code == 200
-    assert b"Flask DevSecOps" in r2.data
+    assert b"<h1>Flask DevSecOps</h1>" in r2.data
     assert b"<strong>2</strong>" in r2.data
