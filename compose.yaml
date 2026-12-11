@@ -1,4 +1,4 @@
-# Stack de la app en el VPS. NPM publica app.macki4all.es -> flask-app:8000
+# Stack de la app en el VPS. Caddy publica app.macki4all.es -> flask-app:8000
 # TAG lo pone el pipeline (SHA del commit); a mano se usa latest.
 services:
   app:

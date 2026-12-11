@@ -1,0 +1,54 @@
+# Caddy: proxy inverso de sauron (sustituye a NPM).
+# Cada bloque es un dominio: Caddy pide y renueva solo su certificado de
+# Let's Encrypt y redirige HTTP -> HTTPS. Los destinos son nombres de
+# contenedor de la red Docker "proxy".
+
+(comun) {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+app.macki4all.es {
+	import comun
+	reverse_proxy flask-app:8000
+}
+
+bookstack.macki4all.es {
+	import comun
+	reverse_proxy bookstack:80
+}
+
+wiki.macki4all.es {
+	import comun
+	reverse_proxy wikijs:3000
+}
+
+ukuma.macki4all.es {
+	import comun
+	reverse_proxy uptime-kuma:3001
+}
+
+osticket.macki4all.es, ticket.macki4all.es {
+	import comun
+	reverse_proxy osticket:80
+}
+
+portainer.macki4all.es {
+	import comun
+	reverse_proxy portainer:9000
+}
+
+lamp.macki4all.es {
+	import comun
+	reverse_proxy lamp:80
+}
+
+hub.macki4all.es {
+	import comun
+	reverse_proxy p12-hub:80
+}
+
+php.macki4all.es {
+	import comun
+	reverse_proxy debian-php:80
+}

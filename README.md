@@ -1,6 +1,6 @@
 # flask-devsecops
 
-App Flask con base de datos SQLite (contador de visitas) desplegada en el VPS **sauron** en `https://app.macki4all.es` mediante un pipeline **DevSecOps** de GitHub Actions.
+App Flask con base de datos SQLite (contador de visitas) desplegada en el VPS **sauron** en `https://app.macki4all.es` mediante un pipeline **DevSecOps** de GitHub Actions. **Caddy** (`caddy/`) es el proxy inverso con HTTPS automático (Let's Encrypt) delante de la app.
 
 ## Pipeline (`.github/workflows/ci-cd.yml`)
 
