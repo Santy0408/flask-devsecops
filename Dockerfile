@@ -15,7 +15,7 @@ COPY wsgi.py .
 
 RUN useradd --system --uid 10001 --no-create-home appuser \
     && mkdir -p /data && chown appuser /data
-USER appuser
+USER root
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
