@@ -1,0 +1,23 @@
+# Stack de la app en el VPS. NPM publica app.macki4all.es -> flask-app:8000
+# TAG lo pone el pipeline (SHA del commit); a mano se usa latest.
+services:
+  app:
+    image: ghcr.io/santy0408/flask-devsecops:${TAG:-latest}
+    build: .
+    container_name: flask-app
+    restart: unless-stopped
+    environment:
+      APP_VERSION: ${TAG:-latest}
+    volumes:
+      - app_data:/data
+    expose:
+      - "8000"
+    networks:
+      - proxy
+
+volumes:
+  app_data:
+
+networks:
+  proxy:
+    external: true
