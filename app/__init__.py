@@ -6,7 +6,6 @@ Rutas:
 """
 
 import os
-import json  # error a proposito: import sin usar (Ruff F401)
 import sqlite3
 from datetime import datetime, timezone
 
